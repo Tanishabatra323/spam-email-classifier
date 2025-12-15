@@ -1,0 +1,73 @@
+# Spam Email Classifier using Naive Bayes
+# ============================================
+
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, classification_report
+
+# -------------------------------
+# 1. Dataset (Sample Emails)
+# -------------------------------
+data = {
+    'message': [
+        'Congratulations! You have won a lottery',
+        'Free entry in a contest win cash now',
+        'Hello, how are you doing today?',
+        'Let us schedule a meeting for tomorrow',
+        'Win money now click here',
+        'Your account has been credited',
+        'Limited offer exclusive deal just for you',
+        'Are we still meeting today?',
+        'Claim your free prize now',
+        'Please find the attached report'
+    ],
+    'label': ['spam','spam','ham','ham','spam','ham','spam','ham','spam','ham']
+}
+
+df = pd.DataFrame(data)
+
+# Convert labels to binary
+df['label'] = df['label'].map({'ham': 0, 'spam': 1})
+
+# -------------------------------
+# 2. Train-Test Split
+# -------------------------------
+X_train, X_test, y_train, y_test = train_test_split(
+    df['message'], df['label'], test_size=0.3, random_state=42
+)
+
+# -------------------------------
+# 3. Text Vectorization
+# -------------------------------
+vectorizer = TfidfVectorizer(stop_words='english')
+X_train_vec = vectorizer.fit_transform(X_train)
+X_test_vec = vectorizer.transform(X_test)
+
+# -------------------------------
+# 4. Train Naive Bayes Model
+# -------------------------------
+model = MultinomialNB()
+model.fit(X_train_vec, y_train)
+
+# -------------------------------
+# 5. Model Evaluation
+# -------------------------------
+y_pred = model.predict(X_test_vec)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+# -------------------------------
+# 6. Predict New Email
+# -------------------------------
+def predict_email(text):
+    text_vec = vectorizer.transform([text])
+    prediction = model.predict(text_vec)
+    return "Spam" if prediction[0] == 1 else "Not Spam"
+
+# Test with custom email
+email = "Congratulations! You won a free gift card"
+print("\nEmail:", email)
+print("Prediction:", predict_email(email))
